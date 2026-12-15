@@ -1,23 +1,407 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Toon Man</title>
-  <style>
-    body {
-      margin: 0;
-      background-color: black;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-    }
-  </style>
-</head>
-<body>
-<canvas></canvas>
-<script src="index.js" defer></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0c29" />
+    <meta
+      name="description"
+      content="Toon Man is a neon 2D sprite game with passwordless, human-verified sign-in powered by Alien."
+    />
+    <title>Toon Man · Alien SSO demo</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#game-canvas">Skip to game</a>
 
+    <div class="game-shell" id="game-shell" hidden>
+      <aside class="hud" aria-label="Game statistics">
+        <div class="hud__brand">
+          <p class="hud__eyebrow">Neon rooftop run</p>
+          <h1>Toon Man</h1>
+        </div>
+        <dl class="hud__stats">
+          <div>
+            <dt>FPS</dt>
+            <dd id="fps-value">0</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd id="time-value">0:00</dd>
+          </div>
+          <div>
+            <dt>Score</dt>
+            <dd id="score-value">0</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <div class="account-chip" id="account-chip">
+        <span class="account-chip__dot" aria-hidden="true"></span>
+        <span class="account-chip__identity">
+          Signed in as <span id="account-subject"></span>
+        </span>
+        <button
+          type="button"
+          class="button button--quiet button--small"
+          id="sign-out-button"
+        >
+          Sign out
+        </button>
+      </div>
+
+      <main class="stage" aria-label="Toon Man game">
+        <canvas
+          id="game-canvas"
+          width="1024"
+          height="576"
+          tabindex="0"
+          aria-label="Toon Man game. Move with the arrow keys or on-screen controls, and jump with the up control."
+          aria-describedby="game-controls-hint"
+        ></canvas>
+        <p class="stage__hint" id="game-controls-hint">
+          Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>. Jump
+          with <kbd>↑</kbd>, <kbd>W</kbd>, or <kbd>Space</kbd>. Hold
+          <kbd>↓</kbd> to drop faster.
+        </p>
+      </main>
+
+      <div
+        class="control-container"
+        id="touch-controls"
+        role="group"
+        aria-label="Touch game controls"
+      >
+        <div class="control-grid">
+          <button
+            id="up-btn"
+            class="control-btn"
+            type="button"
+            data-control-key="up"
+            aria-label="Jump"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </button>
+          <button
+            id="left-btn"
+            class="control-btn"
+            type="button"
+            data-control-key="left"
+            aria-label="Move left"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M12 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button
+            id="right-btn"
+            class="control-btn"
+            type="button"
+            data-control-key="right"
+            aria-label="Move right"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5M12 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button
+            id="down-btn"
+            class="control-btn"
+            type="button"
+            data-control-key="down"
+            aria-label="Drop faster"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M19 12l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="action-buttons">
+          <button
+            id="btn-a"
+            class="action-btn"
+            type="button"
+            data-control-key="up"
+            aria-label="Jump"
+          >
+            Jump
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <dialog
+      class="auth-dialog"
+      id="auth-gate"
+      aria-labelledby="auth-title"
+      aria-describedby="auth-intro"
+      closedby="none"
+    >
+      <div class="auth-shell">
+        <section class="auth-visual" aria-label="Toon Man">
+          <p class="auth-kicker">Alien SSO demo</p>
+          <p class="auth-wordmark" aria-hidden="true">
+            <span>TOON</span>
+            <span>MAN</span>
+          </p>
+          <p class="auth-tagline">
+            Run the neon rooftops. One verified human per save file.
+          </p>
+          <div class="auth-orbit" aria-hidden="true">
+            <span class="auth-orbit__ring"></span>
+            <span class="auth-orbit__core">TM</span>
+            <span class="auth-orbit__satellite"></span>
+          </div>
+          <p class="auth-proof">
+            <span class="auth-proof__dot" aria-hidden="true"></span>
+            Passwordless, private, human-verified
+          </p>
+        </section>
+
+        <section class="auth-panel">
+          <header class="auth-heading">
+            <p class="auth-eyebrow">Secure access</p>
+            <h1 id="auth-title">Sign in to Toon Man</h1>
+            <p id="auth-intro">
+              Use the Alien app to scan, approve, and reclaim the rooftops. No
+              passwords, no email.
+            </p>
+          </header>
+
+          <ol class="auth-steps" id="auth-steps" aria-label="Sign-in progress">
+            <li data-step="provider">
+              <span class="auth-step__marker" aria-hidden="true"></span>
+              <span class="auth-step__label">Provider</span>
+              <span class="auth-step__state visually-hidden">Pending</span>
+            </li>
+            <li data-step="challenge">
+              <span class="auth-step__marker" aria-hidden="true"></span>
+              <span class="auth-step__label">Secure request</span>
+              <span class="auth-step__state visually-hidden">Pending</span>
+            </li>
+            <li data-step="approval">
+              <span class="auth-step__marker" aria-hidden="true"></span>
+              <span class="auth-step__label">Approve in Alien</span>
+              <span class="auth-step__state visually-hidden">Pending</span>
+            </li>
+            <li data-step="exchange">
+              <span class="auth-step__marker" aria-hidden="true"></span>
+              <span class="auth-step__label">Exchange code</span>
+              <span class="auth-step__state visually-hidden">Pending</span>
+            </li>
+            <li data-step="verify">
+              <span class="auth-step__marker" aria-hidden="true"></span>
+              <span class="auth-step__label">JWT verified</span>
+              <span class="auth-step__state visually-hidden">Pending</span>
+            </li>
+          </ol>
+
+          <div
+            class="auth-state"
+            id="auth-state"
+            data-status="idle"
+            aria-labelledby="auth-state-title"
+            aria-describedby="auth-state-message"
+            tabindex="-1"
+          >
+            <progress
+              class="auth-progress"
+              id="auth-progress"
+              aria-label="Working on your sign-in"
+              hidden
+            ></progress>
+
+            <div class="auth-state__copy">
+              <h2 id="auth-state-title">Preparing your sign-in</h2>
+              <p id="auth-state-message">
+                Checking for an existing Alien session in this browser.
+              </p>
+              <p class="auth-connection" id="auth-connection" role="status" hidden>
+                Connection interrupted. Retrying automatically.
+              </p>
+            </div>
+
+            <div class="auth-qr" id="auth-qr" hidden>
+              <div class="auth-qr__frame">
+                <img
+                  id="auth-qr-image"
+                  alt="QR code to open and approve the Toon Man sign-in in the Alien app"
+                  width="512"
+                  height="512"
+                />
+              </div>
+              <div class="auth-qr__meta">
+                <p class="auth-expiry">
+                  Request expires in
+                  <span id="auth-expiry">10:00</span>
+                </p>
+                <a
+                  class="button button--primary"
+                  id="auth-open-link"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                >
+                  Open in Alien App
+                </a>
+                <button
+                  type="button"
+                  class="button button--quiet"
+                  id="auth-copy-link"
+                >
+                  Copy sign-in link
+                </button>
+                <details class="auth-manual-link">
+                  <summary>Can't scan the code?</summary>
+                  <label for="auth-deep-link">Alien sign-in link</label>
+                  <input
+                    id="auth-deep-link"
+                    type="text"
+                    readonly
+                    spellcheck="false"
+                  />
+                </details>
+              </div>
+            </div>
+
+            <div class="auth-actions">
+              <button
+                type="button"
+                class="button button--primary"
+                id="auth-primary"
+                disabled
+              >
+                Sign in with Alien
+              </button>
+              <button
+                type="button"
+                class="button button--quiet"
+                id="auth-alt-action"
+                hidden
+              >
+                Sign in instead
+              </button>
+            </div>
+          </div>
+
+          <p class="visually-hidden" id="auth-announcer" role="status"></p>
+          <p class="visually-hidden" id="auth-alert" role="alert"></p>
+
+          <section
+            class="auth-setup"
+            id="auth-setup"
+            aria-labelledby="auth-setup-title"
+            tabindex="-1"
+            hidden
+          >
+            <h2 id="auth-setup-title">Connect an Alien Provider</h2>
+            <p>
+              This demo needs a Provider created in the Alien Developer Portal
+              before anyone can sign in. This is a one-time setup step.
+            </p>
+            <ol>
+              <li>
+                <strong>Create a Provider.</strong> Open
+                <a
+                  href="https://dev.alien.org"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  dev.alien.org</a
+                >, sign in with your Alien app, and approve the new Provider.
+              </li>
+              <li>
+                <strong>Register this origin.</strong> Add
+                <code id="auth-origin-value"></code> to Allowed Origins for the
+                Provider.
+                <button
+                  type="button"
+                  class="button button--quiet button--small"
+                  id="auth-copy-origin"
+                >
+                  Copy origin
+                </button>
+              </li>
+              <li>
+                <strong>Configure the build.</strong> Set
+                <code>VITE_ALIEN_PROVIDER_ADDRESS</code> in <code>.env.local</code>
+                for local development, or as the
+                <code>ALIEN_PROVIDER_ADDRESS</code> repository variable for GitHub
+                Pages, then rebuild.
+              </li>
+            </ol>
+            <p class="auth-setup__note">
+              The Provider address is public. Never put an Alien app secret in
+              this site.
+            </p>
+          </section>
+
+          <footer class="auth-footer">
+            <p>
+              Toon Man receives a verified user identifier from Alien. Your Alien
+              identity stays in your app.
+            </p>
+            <p class="auth-footer__session">
+              Sessions stay in this browser until you sign out or the token
+              expires.
+            </p>
+          </footer>
+        </section>
+      </div>
+    </dialog>
+
+    <noscript>
+      <div class="noscript">
+        Toon Man needs JavaScript and an Alien-enabled browser to run.
+      </div>
+    </noscript>
+  </body>
 </html>
