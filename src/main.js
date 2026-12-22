@@ -77,6 +77,7 @@ async function handleAuthenticated(session) {
     if (epoch !== authEpoch) return;
 
     setAccount(session.subject);
+    game.setPlayerSubject(session.subject);
     shell.hidden = false;
     gate.close();
   } catch (error) {
@@ -93,6 +94,7 @@ function handleSignOut() {
   authEpoch += 1;
   authenticated = false;
   game.stop();
+  game.setPlayerSubject('guest');
   shell.hidden = true;
   clearAccount();
   gate.open();

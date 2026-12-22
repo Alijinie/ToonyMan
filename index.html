@@ -9,6 +9,11 @@
       content="Toon Man is a neon 2D sprite game with passwordless, human-verified sign-in powered by Alien."
     />
     <title>Toon Man · Alien SSO demo</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d081b'/%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='none' stroke='%235be9ff' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' font-weight='900' text-anchor='middle' fill='%23c4ff72'%3ETM%3C/text%3E%3C/svg%3E"
+    />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
@@ -17,52 +22,198 @@
     <div class="game-shell" id="game-shell" hidden>
       <aside class="hud" aria-label="Game statistics">
         <div class="hud__brand">
-          <p class="hud__eyebrow">Neon rooftop run</p>
+          <p class="hud__eyebrow">District runner</p>
           <h1>Toon Man</h1>
         </div>
+        <div class="hud__hearts" id="hearts-display" role="img" aria-label="3 of 3 hearts">
+          <span class="heart-pip is-full" aria-hidden="true"></span>
+          <span class="heart-pip is-full" aria-hidden="true"></span>
+          <span class="heart-pip is-full" aria-hidden="true"></span>
+        </div>
         <dl class="hud__stats">
-          <div>
-            <dt>FPS</dt>
-            <dd id="fps-value">0</dd>
-          </div>
-          <div>
-            <dt>Time</dt>
-            <dd id="time-value">0:00</dd>
-          </div>
           <div>
             <dt>Score</dt>
             <dd id="score-value">0</dd>
           </div>
+          <div>
+            <dt>Best</dt>
+            <dd id="best-value">0</dd>
+          </div>
+          <div>
+            <dt>Shards</dt>
+            <dd id="shards-value">0</dd>
+          </div>
+          <div>
+            <dt>Zone</dt>
+            <dd id="zone-value">Z1</dd>
+          </div>
+          <div class="hud__stat--time">
+            <dt>Time</dt>
+            <dd id="time-value">0:00</dd>
+          </div>
         </dl>
       </aside>
 
-      <div class="account-chip" id="account-chip">
-        <span class="account-chip__dot" aria-hidden="true"></span>
-        <span class="account-chip__identity">
-          Signed in as <span id="account-subject"></span>
-        </span>
-        <button
-          type="button"
-          class="button button--quiet button--small"
-          id="sign-out-button"
-        >
-          Sign out
-        </button>
+      <div class="hud__right">
+        <div class="hud__tools" role="group" aria-label="Game actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="mute-button"
+            aria-label="Mute audio"
+            aria-pressed="false"
+            title="Mute (M)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+              <path class="icon-wave" d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path class="icon-wave" d="M19 5a9.5 9.5 0 0 1 0 14" />
+              <path class="icon-slash" d="m22 9-6 6M16 9l6 6" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="pause-button"
+            aria-label="Pause game"
+            aria-pressed="false"
+            title="Pause (Esc / P)"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="restart-button"
+            aria-label="Restart run"
+            title="Restart (R)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="account-chip" id="account-chip">
+          <span class="account-chip__dot" aria-hidden="true"></span>
+          <span class="account-chip__identity">
+            Signed in as <span id="account-subject"></span>
+          </span>
+          <button
+            type="button"
+            class="button button--quiet button--small"
+            id="sign-out-button"
+          >
+            Sign out
+          </button>
+        </div>
       </div>
 
       <main class="stage" aria-label="Toon Man game">
-        <canvas
-          id="game-canvas"
-          width="1024"
-          height="576"
-          tabindex="0"
-          aria-label="Toon Man game. Move with the arrow keys or on-screen controls, and jump with the up control."
-          aria-describedby="game-controls-hint"
-        ></canvas>
+        <div class="stage__frame">
+          <canvas
+            id="game-canvas"
+            width="1024"
+            height="576"
+            tabindex="0"
+            aria-label="Toon Man game. Move with arrow keys or A/D, jump and double jump with Up, W, or Space, dash with Shift or K, and drop faster with Down or S."
+            aria-describedby="game-controls-hint"
+          ></canvas>
+
+          <div class="stage-overlay stage-overlay--ready" id="ready-overlay">
+            <div class="stage-card stage-card--hero">
+              <p class="stage-card__eyebrow">District runner</p>
+              <h2 class="stage-card__title">Run the City</h2>
+              <p class="stage-card__copy">
+                Double-jump gaps, stomp patrol drones, phase through lasers, and push deeper into Neon Strip.
+              </p>
+              <div class="stage-card__record">
+                <span>Best <strong id="ready-best">0</strong></span>
+                <span aria-hidden="true">·</span>
+                <span>Top <strong id="ready-district">Zone 1</strong></span>
+              </div>
+              <div class="stage-card__legend" aria-hidden="true">
+                <span><kbd>←</kbd><kbd>→</kbd> Move</span>
+                <span><kbd>Space</kbd> Jump ×2</span>
+                <span><kbd>Shift</kbd> Dash</span>
+                <span><kbd>↓</kbd> Dive</span>
+              </div>
+              <button type="button" class="button button--primary stage-card__cta" id="play-button">
+                Start Run
+              </button>
+            </div>
+          </div>
+
+          <div class="stage-overlay" id="pause-overlay" hidden>
+            <div class="stage-card">
+              <p class="stage-card__eyebrow">Paused</p>
+              <h2 class="stage-card__title">Take a breather</h2>
+              <div class="stage-card__actions">
+                <button type="button" class="button button--primary" id="resume-button">
+                  Resume
+                </button>
+                <button type="button" class="button button--quiet" id="pause-restart-button">
+                  Restart Run
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-overlay" id="gameover-overlay" hidden>
+            <div class="stage-card">
+              <p class="stage-card__badge" id="gameover-badge" hidden>New personal best</p>
+              <p class="stage-card__eyebrow">Run complete</p>
+              <h2 class="stage-card__title">Out of hearts</h2>
+              <dl class="go-stats">
+                <div class="go-stats__primary">
+                  <dt>Score</dt>
+                  <dd id="go-score">0</dd>
+                </div>
+                <div>
+                  <dt>Best</dt>
+                  <dd id="go-best">0</dd>
+                </div>
+                <div>
+                  <dt>Distance</dt>
+                  <dd id="go-distance">0m</dd>
+                </div>
+                <div>
+                  <dt>Shards</dt>
+                  <dd id="go-shards">0</dd>
+                </div>
+                <div>
+                  <dt>Stomps</dt>
+                  <dd id="go-stomps">0</dd>
+                </div>
+                <div>
+                  <dt>Max Combo</dt>
+                  <dd id="go-combo">×1</dd>
+                </div>
+                <div>
+                  <dt>Reached</dt>
+                  <dd id="go-zone">Zone 1</dd>
+                </div>
+              </dl>
+              <div class="stage-card__actions">
+                <button type="button" class="button button--primary" id="retry-button">
+                  Run Again
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <p class="stage__hint" id="game-controls-hint">
-          Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>. Jump
-          with <kbd>↑</kbd>, <kbd>W</kbd>, or <kbd>Space</kbd>. Hold
-          <kbd>↓</kbd> to drop faster.
+          <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> Move ·
+          <kbd>↑</kbd> <kbd>W</kbd> <kbd>Space</kbd> Jump ×2 ·
+          <kbd>Shift</kbd> / <kbd>K</kbd> Dash ·
+          <kbd>↓</kbd> Fast-fall ·
+          <kbd>P</kbd> Pause
         </p>
       </main>
 
@@ -164,6 +315,15 @@
         </div>
 
         <div class="action-buttons">
+          <button
+            id="btn-dash"
+            class="action-btn action-btn--dash"
+            type="button"
+            data-control-key="dash"
+            aria-label="Dash"
+          >
+            Dash
+          </button>
           <button
             id="btn-a"
             class="action-btn"
