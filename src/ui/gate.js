@@ -313,7 +313,7 @@ export function createGate({ onClose = () => {} } = {}) {
         dialog.open &&
         !setup.contains(document.activeElement)
       ) {
-        setup.focus();
+        setup.focus({ preventScroll: true });
       }
       return;
     }
