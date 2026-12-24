@@ -14,7 +14,7 @@ ALIEN_MINIAPP_SLUG = "toon-man"
 ALIEN_SSO_BASE_URL = "https://sso.alien-api.com"
 ALLOWED_ORIGINS = "https://alijinie.github.io,http://localhost:5173,http://127.0.0.1:5173"
 PLATFORM_FEE_BPS = "500"
-ALLOW_TEST_WEBHOOKS = "true"
+ALLOW_TEST_WEBHOOKS = "false"
 
 # Set secrets via CLI (NEVER commit secrets here):
 #   wrangler secret put WEBHOOK_PUBLIC_KEY
@@ -27,8 +27,16 @@ ALLOW_TEST_WEBHOOKS = "true"
 [[d1_databases]]
 binding = "DB"
 database_name = "toon-man-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "d38b78b6-b8f5-450b-9f9b-f057950d0dd8"
 
 # Automatically settles expired Daily Ladder & Bracket pools every 5 minutes.
 [triggers]
 crons = ["*/5 * * * *"]
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+
+[observability.issues]
+enabled = true
