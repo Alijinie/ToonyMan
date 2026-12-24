@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@alien-id/miniapps-bridge": "^2.1.1",
     "@alien-id/sso": "^2.0.1",
     "qrcode": "^1.5.4"
   },

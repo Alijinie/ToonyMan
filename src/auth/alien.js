@@ -183,6 +183,10 @@ export function createAlienAuth({ providerAddress, ssoBaseUrl }) {
       return getVerifiedSession();
     },
 
+    getAccessToken() {
+      return client.getAccessToken() || null;
+    },
+
     logout() {
       client.logout();
     },

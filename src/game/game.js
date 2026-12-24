@@ -8,6 +8,7 @@ import city3Url from '../../images/City3.png';
 import { createAudioEngine } from './audio.js';
 import { FIXED_DT, MAX_FRAME_DT } from './constants.js';
 import { createInputManager } from './input.js';
+import { createInputRecorder, createSeededRng } from './replay.js';
 import { createRenderer } from './renderer.js';
 import { createSaveStore } from './storage.js';
 import { createWorld } from './world.js';
@@ -38,7 +39,10 @@ function formatTime(seconds) {
   return `${minutes}:${String(remainder).padStart(2, '0')}`;
 }
 
-export function createGame() {
+export function createGame({
+  onRunFinished = () => {},
+  onStakedRetryRequest = null,
+} = {}) {
   const canvas = document.querySelector('#game-canvas');
   const stageHint = document.querySelector('#game-controls-hint');
 
@@ -77,6 +81,7 @@ export function createGame() {
   const audio = createAudioEngine();
   const saveStore = createSaveStore('guest');
   const world = createWorld();
+  const recorder = createInputRecorder();
 
   let imagesPromise = null;
   let images = null;
@@ -93,6 +98,7 @@ export function createGame() {
   let lastRenderedShield = false;
   let lastHudState = '';
   let gameOverRecorded = false;
+  let activeStakedRun = null;
 
   function loadImages() {
     if (!imagesPromise) {
@@ -256,6 +262,15 @@ export function createGame() {
     if (gameOverCombo) gameOverCombo.textContent = `×${summary.bestCombo}`;
     if (gameOverZone) gameOverZone.textContent = `Zone ${summary.district}`;
     syncBestReadouts();
+
+    const finishedRun = activeStakedRun;
+    const inputLog = finishedRun ? recorder.export() : null;
+    activeStakedRun = null;
+    onRunFinished({
+      stakedRun: finishedRun,
+      summary,
+      inputLog,
+    });
   }
 
   function processEvents(events) {
@@ -316,18 +331,37 @@ export function createGame() {
     }
   }
 
-  function startRun() {
+  function startRun({ stakedRun = null } = {}) {
     audio.unlock();
     dismissHint();
     gameOverRecorded = false;
+    activeStakedRun = stakedRun;
+    recorder.reset();
     renderer?.resetEffects();
-    world.reset({ startImmediately: true });
+    world.reset({
+      startImmediately: true,
+      rng: stakedRun ? createSeededRng(stakedRun.seed) : Math.random,
+    });
     lastRenderedHearts = -1;
     lastRenderedShield = false;
     input?.clearAll();
     lastCamX = world.camera.x;
     updateHud();
     syncOverlays();
+  }
+
+  function startStakedRun({ runId, seed, poolId, label }) {
+    if (!active) {
+      start();
+    }
+    startRun({
+      stakedRun: {
+        runId,
+        seed: seed >>> 0,
+        poolId,
+        label,
+      },
+    });
   }
 
   function beginFromReady() {
@@ -337,6 +371,10 @@ export function createGame() {
       world.startPlaying();
       syncOverlays();
     } else if (world.state === 'gameover') {
+      if (onStakedRetryRequest && activeStakedRun) {
+        onStakedRetryRequest();
+        return;
+      }
       startRun();
     }
   }
@@ -369,6 +407,9 @@ export function createGame() {
 
     while (accumulator >= FIXED_DT) {
       const snap = input.snapshot();
+      if (activeStakedRun && world.state === 'playing') {
+        recorder.record(snap);
+      }
       world.step(snap, FIXED_DT);
       processEvents(world.consumeEvents());
       accumulator -= FIXED_DT;
@@ -431,6 +472,10 @@ export function createGame() {
     },
     onPauseToggle: togglePause,
     onRestart: () => {
+      if (activeStakedRun) {
+        onStakedRetryRequest?.();
+        return;
+      }
       if (world.state === 'gameover' || world.state === 'paused') {
         startRun();
       }
@@ -441,12 +486,22 @@ export function createGame() {
   // UI button bindings
   playButton?.addEventListener('click', beginFromReady);
   resumeButton?.addEventListener('click', togglePause);
-  pauseRestartButton?.addEventListener('click', startRun);
-  retryButton?.addEventListener('click', startRun);
+  pauseRestartButton?.addEventListener('click', () => {
+    if (activeStakedRun) {
+      onStakedRetryRequest?.();
+      return;
+    }
+    startRun();
+  });
+  retryButton?.addEventListener('click', () => startRun());
   muteButton?.addEventListener('click', toggleMute);
   pauseButton?.addEventListener('click', togglePause);
   restartButton?.addEventListener('click', () => {
     audio.unlock();
+    if (activeStakedRun) {
+      onStakedRetryRequest?.();
+      return;
+    }
     if (world.state === 'ready') {
       beginFromReady();
     } else {
@@ -464,9 +519,14 @@ export function createGame() {
     prepare,
     start,
     stop,
+    startStakedRun,
+    startFreeRun: () => startRun(),
     setPlayerSubject,
     get isActive() {
       return active;
+    },
+    get activeStakedRun() {
+      return activeStakedRun;
     },
     resetInput: () => input?.clearAll(),
   };

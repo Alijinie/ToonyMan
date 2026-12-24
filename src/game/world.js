@@ -34,7 +34,8 @@ function defaultRng() {
   return Math.random();
 }
 
-export function createWorld({ rng = defaultRng } = {}) {
+export function createWorld({ rng: initialRng = defaultRng } = {}) {
+  let rng = initialRng;
   let state = 'ready'; // 'ready' | 'playing' | 'paused' | 'gameover'
   let nextChunkX = 0;
   let lastChunkType = '';
@@ -517,7 +518,10 @@ export function createWorld({ rng = defaultRng } = {}) {
     return surfaceY;
   }
 
-  function reset({ startImmediately = false } = {}) {
+  function reset({ startImmediately = false, rng: nextRng } = {}) {
+    if (typeof nextRng === 'function') {
+      rng = nextRng;
+    }
     state = startImmediately ? 'playing' : 'ready';
     nextChunkX = 0;
     lastChunkType = '';

@@ -1,0 +1,16 @@
+{
+  "name": "toon-man-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create toon-man-db",
+    "db:schema:local": "wrangler d1 execute toon-man-db --local --file=./schema.sql",
+    "db:schema:remote": "wrangler d1 execute toon-man-db --remote --file=./schema.sql"
+  },
+  "dependencies": {
+    "@alien-id/miniapps-auth-client": "^2.1.1"
+  }
+}

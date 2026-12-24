@@ -97,12 +97,21 @@
               <path d="M3 3v5h5" />
             </svg>
           </button>
+          <button
+            type="button"
+            class="arena-chip"
+            id="arena-open-button"
+            aria-label="Open ALIEN Arena pools and wallet"
+          >
+            <span class="arena-chip__dot" aria-hidden="true"></span>
+            <span id="arena-chip-balance">Arena</span>
+          </button>
         </div>
 
         <div class="account-chip" id="account-chip">
           <span class="account-chip__dot" aria-hidden="true"></span>
           <span class="account-chip__identity">
-            Signed in as <span id="account-subject"></span>
+            <span id="account-prefix">Signed in as</span> <span id="account-subject"></span>
           </span>
           <button
             type="button"
@@ -143,9 +152,14 @@
                 <span><kbd>Shift</kbd> Dash</span>
                 <span><kbd>↓</kbd> Dive</span>
               </div>
-              <button type="button" class="button button--primary stage-card__cta" id="play-button">
-                Start Run
-              </button>
+              <div class="stage-card__actions">
+                <button type="button" class="button button--primary stage-card__cta" id="play-button">
+                  Play Free
+                </button>
+                <button type="button" class="button button--quiet" id="ready-arena-button">
+                  Stake ALIEN Pools
+                </button>
+              </div>
             </div>
           </div>
 
@@ -169,6 +183,7 @@
               <p class="stage-card__badge" id="gameover-badge" hidden>New personal best</p>
               <p class="stage-card__eyebrow">Run complete</p>
               <h2 class="stage-card__title">Out of hearts</h2>
+              <p class="arena-status" id="go-arena-status" hidden></p>
               <dl class="go-stats">
                 <div class="go-stats__primary">
                   <dt>Score</dt>
@@ -202,6 +217,9 @@
               <div class="stage-card__actions">
                 <button type="button" class="button button--primary" id="retry-button">
                   Run Again
+                </button>
+                <button type="button" class="button button--quiet" id="go-arena-button">
+                  Pools
                 </button>
               </div>
             </div>
@@ -554,6 +572,161 @@
               expires.
             </p>
           </footer>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog
+      class="arena-dialog"
+      id="arena-dialog"
+      aria-labelledby="arena-title"
+    >
+      <div class="arena-shell">
+        <header class="arena-header">
+          <div>
+            <p class="hud__eyebrow">Native Aliencoin · 5% fee on gross pot</p>
+            <h2 id="arena-title">Toon Man Arena</h2>
+          </div>
+          <button
+            type="button"
+            class="button button--quiet button--small"
+            id="arena-close-button"
+          >
+            Close
+          </button>
+        </header>
+
+        <p class="arena-notice" id="arena-notice" role="status" hidden></p>
+
+        <section class="arena-balances" aria-label="ALIEN balances">
+          <div>
+            <span class="arena-label">Available</span>
+            <strong id="arena-available">0.00 ALIEN</strong>
+          </div>
+          <div>
+            <span class="arena-label">In Pools</span>
+            <strong id="arena-escrowed">0.00 ALIEN</strong>
+          </div>
+          <div>
+            <span class="arena-label">Pending Withdraw</span>
+            <strong id="arena-pending">0.00 ALIEN</strong>
+          </div>
+        </section>
+
+        <section class="arena-section" id="arena-deposit-section">
+          <div class="arena-section__head">
+            <h3>Deposit Native Aliencoin</h3>
+            <span class="arena-badge">network: alien</span>
+          </div>
+          <p class="arena-muted" id="arena-deposit-help">
+            Deposits are credited after on-chain confirmation via the Alien Payments webhook.
+          </p>
+          <div class="arena-tiers" id="arena-deposit-tiers"></div>
+          <div class="arena-deeplink" id="arena-deeplink-box" hidden>
+            <p class="arena-muted">
+              Payments run inside the Alien App. Open Toon Man in Alien to deposit ALIEN into your linked balance:
+            </p>
+            <a
+              class="button button--primary button--small"
+              id="arena-deeplink-anchor"
+              href="https://alien.app/miniapp/toon-man?startParam=deposit"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in Alien App to Deposit
+            </a>
+          </div>
+        </section>
+
+        <section class="arena-section">
+          <div class="arena-section__head">
+            <h3>Active Pools</h3>
+            <button
+              type="button"
+              class="button button--quiet button--small"
+              id="arena-refresh-button"
+            >
+              Refresh
+            </button>
+          </div>
+          <div class="arena-pools" id="arena-pools-list">
+            <p class="arena-muted">Connect the Arena Worker API to load pools.</p>
+          </div>
+        </section>
+
+        <section class="arena-section" id="arena-leaderboard-section" hidden>
+          <div class="arena-section__head">
+            <h3 id="arena-leaderboard-title">Leaderboard</h3>
+            <button
+              type="button"
+              class="button button--quiet button--small"
+              id="arena-leaderboard-close"
+            >
+              Hide
+            </button>
+          </div>
+          <ol class="arena-leaderboard" id="arena-leaderboard-list"></ol>
+        </section>
+
+        <section class="arena-section arena-split">
+          <div>
+            <h3>Withdraw Winnings</h3>
+            <form class="arena-form" id="arena-withdraw-form">
+              <label class="arena-field">
+                <span>Destination Alien Address</span>
+                <input
+                  id="arena-withdraw-dest"
+                  type="text"
+                  placeholder="0000..."
+                  autocomplete="off"
+                  required
+                />
+              </label>
+              <label class="arena-field">
+                <span>Amount (ALIEN)</span>
+                <input
+                  id="arena-withdraw-amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="1.00"
+                  required
+                />
+              </label>
+              <button type="submit" class="button button--quiet button--small">
+                Request Withdrawal
+              </button>
+            </form>
+          </div>
+
+          <div>
+            <h3>Link Mini App &amp; Web SSO</h3>
+            <p class="arena-muted">
+              Because Mini App and Web SSO use different provider addresses, generate a code in your funded account and redeem it in your other session.
+            </p>
+            <div class="arena-link-actions">
+              <button
+                type="button"
+                class="button button--quiet button--small"
+                id="arena-link-create"
+              >
+                Generate Code
+              </button>
+              <span class="arena-code" id="arena-link-code-output" hidden></span>
+            </div>
+            <form class="arena-form arena-form--inline" id="arena-link-redeem-form">
+              <input
+                id="arena-link-code-input"
+                type="text"
+                maxlength="6"
+                placeholder="6-char code"
+                aria-label="Account link code"
+              />
+              <button type="submit" class="button button--quiet button--small">
+                Link
+              </button>
+            </form>
+          </div>
         </section>
       </div>
     </dialog>

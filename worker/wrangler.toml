@@ -1,0 +1,34 @@
+name = "toon-man-api"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+account_id = "e54bea1ba3ba55326c16f9784675f0a1"
+workers_dev = true
+
+# Public non-secret configuration.
+# Resulting live URL:     https://toon-man-api.sbagambisa.workers.dev
+# Alien Payments Webhook: https://toon-man-api.sbagambisa.workers.dev/api/webhooks/payment
+[vars]
+ALIEN_MINIAPP_ADDRESS = "0000000e040000000000209d894165ef"
+ALIEN_MINIAPP_SLUG = "toon-man"
+ALIEN_SSO_BASE_URL = "https://sso.alien-api.com"
+ALLOWED_ORIGINS = "https://alijinie.github.io,http://localhost:5173,http://127.0.0.1:5173"
+PLATFORM_FEE_BPS = "500"
+ALLOW_TEST_WEBHOOKS = "true"
+
+# Set secrets via CLI (NEVER commit secrets here):
+#   wrangler secret put WEBHOOK_PUBLIC_KEY
+#   wrangler secret put ALIEN_SSO_PROVIDER_ADDRESS
+
+# Create the D1 database once with:
+#   wrangler d1 create toon-man-db
+# Then paste the returned database_id below and apply schema.sql:
+#   wrangler d1 execute toon-man-db --remote --file=./schema.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "toon-man-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Automatically settles expired Daily Ladder & Bracket pools every 5 minutes.
+[triggers]
+crons = ["*/5 * * * *"]

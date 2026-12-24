@@ -21,6 +21,10 @@
     "SFMono-Regular", "Cascadia Code", "Roboto Mono", Menlo, Consolas,
     monospace;
   --shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 *,
@@ -1664,3 +1668,300 @@ kbd {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Safe-area padding for Alien Mini App mobile WebView */
+.game-shell {
+  padding-top: max(clamp(0.75rem, 2vw, 1.5rem), var(--safe-top));
+  padding-right: max(clamp(0.75rem, 2vw, 1.5rem), var(--safe-right));
+  padding-bottom: max(clamp(0.75rem, 2vw, 1.5rem), var(--safe-bottom));
+  padding-left: max(clamp(0.75rem, 2vw, 1.5rem), var(--safe-left));
+}
+
+.arena-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.2rem;
+  padding: 0 0.78rem;
+  border: 1px solid rgba(196, 255, 114, 0.35);
+  border-radius: 999px;
+  background: rgba(196, 255, 114, 0.1);
+  color: var(--lime);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.arena-chip:hover {
+  background: rgba(196, 255, 114, 0.18);
+  border-color: rgba(196, 255, 114, 0.65);
+}
+
+.arena-chip__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 8px var(--lime);
+}
+
+.arena-status {
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(91, 233, 255, 0.3);
+  border-radius: 0.55rem;
+  background: rgba(91, 233, 255, 0.08);
+  color: var(--cyan);
+  font-size: 0.8rem;
+}
+
+.arena-dialog {
+  width: min(94vw, 760px);
+  max-height: min(90dvh, 860px);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 1.15rem;
+  background: linear-gradient(165deg, #120c26 0%, #090617 100%);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  overflow: auto;
+}
+
+.arena-dialog::backdrop {
+  background: rgba(4, 2, 11, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.arena-shell {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.arena-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.arena-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.arena-notice {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(91, 233, 255, 0.35);
+  border-radius: 0.65rem;
+  background: rgba(91, 233, 255, 0.09);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+
+.arena-notice[data-tone="error"] {
+  border-color: rgba(255, 116, 136, 0.5);
+  background: rgba(255, 116, 136, 0.12);
+  color: #ffd0d7;
+}
+
+.arena-notice[data-tone="success"] {
+  border-color: rgba(196, 255, 114, 0.5);
+  background: rgba(196, 255, 114, 0.1);
+  color: #e6ffbe;
+}
+
+.arena-balances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.arena-balances > div {
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface-soft);
+}
+
+.arena-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--faint);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.arena-balances strong {
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--lime);
+}
+
+.arena-section {
+  padding: 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.arena-section h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+}
+
+.arena-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.arena-section__head h3 {
+  margin: 0;
+}
+
+.arena-badge {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(91, 233, 255, 0.3);
+  border-radius: 999px;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+}
+
+.arena-muted {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.arena-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.arena-deeplink {
+  margin-top: 0.5rem;
+}
+
+.arena-pools {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.pool-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface-raised);
+}
+
+.pool-card__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pool-card__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.pool-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+}
+
+.pool-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.arena-leaderboard {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.arena-leaderboard li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.arena-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.arena-form {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.arena-form--inline {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.arena-field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.arena-form input {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.32);
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.arena-link-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.arena-code {
+  padding: 0.28rem 0.55rem;
+  border: 1px dashed var(--cyan);
+  border-radius: 0.4rem;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
